@@ -190,6 +190,12 @@ public struct UpdateContact: AsyncParsableCommand {
     @Option(name: .long, help: "Last name")
     var lastName: String?
 
+    @Option(name: .long, help: "Email address (appended, not replaced; duplicates skipped)")
+    var email: String?
+
+    @Option(name: .long, help: "Phone number (appended, not replaced; duplicates skipped)")
+    var phone: String?
+
     @Option(name: .long, help: "Organization/company")
     var organization: String?
 
@@ -208,6 +214,8 @@ public struct UpdateContact: AsyncParsableCommand {
             id: id,
             firstName: firstName,
             lastName: lastName,
+            email: email,
+            phone: phone,
             organization: organization,
             jobTitle: jobTitle,
             note: note

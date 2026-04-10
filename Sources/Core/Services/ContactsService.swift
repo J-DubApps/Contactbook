@@ -264,6 +264,8 @@ public actor ContactsService {
         id: String,
         firstName: String?,
         lastName: String?,
+        email: String?,
+        phone: String?,
         organization: String?,
         jobTitle: String?,
         note: String?
@@ -284,13 +286,51 @@ public actor ContactsService {
             updates.append("set job title of p to \"\(jt.replacingOccurrences(of: "\"", with: "\\\""))\"")
         }
 
-        guard !updates.isEmpty else { return false }
+        // Email: append-with-dedupe. Scan existing emails; only add if no identical value is present.
+        var emailScript = ""
+        if let em = email, !em.isEmpty {
+            let escapedEmail = em.replacingOccurrences(of: "\"", with: "\\\"")
+            emailScript = """
+            set emailExists to false
+            repeat with existingEmail in emails of p
+                if (value of existingEmail) is equal to "\(escapedEmail)" then
+                    set emailExists to true
+                    exit repeat
+                end if
+            end repeat
+            if not emailExists then
+                make new email at end of emails of p with properties {label:"work", value:"\(escapedEmail)"}
+            end if
+            """
+        }
+
+        // Phone: append-with-dedupe. Scan existing phones; only add if no identical value is present.
+        var phoneScript = ""
+        if let ph = phone, !ph.isEmpty {
+            let escapedPhone = ph.replacingOccurrences(of: "\"", with: "\\\"")
+            phoneScript = """
+            set phoneExists to false
+            repeat with existingPhone in phones of p
+                if (value of existingPhone) is equal to "\(escapedPhone)" then
+                    set phoneExists to true
+                    exit repeat
+                end if
+            end repeat
+            if not phoneExists then
+                make new phone at end of phones of p with properties {label:"mobile", value:"\(escapedPhone)"}
+            end if
+            """
+        }
+
+        guard !updates.isEmpty || !emailScript.isEmpty || !phoneScript.isEmpty else { return false }
 
         let script = """
         tell application "Contacts"
             try
                 set p to first person whose id is "\(escapedId)"
                 \(updates.joined(separator: "\n            "))
+                \(emailScript)
+                \(phoneScript)
                 save
                 return "true"
             on error

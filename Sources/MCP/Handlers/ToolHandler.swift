@@ -113,6 +113,12 @@ public actor ToolHandler {
         var lastName: String? = nil
         if case .string(let l) = params.arguments?["lastName"] { lastName = l }
 
+        var email: String? = nil
+        if case .string(let e) = params.arguments?["email"] { email = e }
+
+        var phone: String? = nil
+        if case .string(let p) = params.arguments?["phone"] { phone = p }
+
         var organization: String? = nil
         if case .string(let o) = params.arguments?["organization"] { organization = o }
 
@@ -126,6 +132,8 @@ public actor ToolHandler {
             id: id,
             firstName: firstName,
             lastName: lastName,
+            email: email,
+            phone: phone,
             organization: organization,
             jobTitle: jobTitle,
             note: note
@@ -248,7 +256,7 @@ extension ToolHandler {
         ),
         Tool(
             name: "contacts_update",
-            description: "Update an existing contact. Required: id (string). Optional: firstName, lastName, organization, jobTitle, note.",
+            description: "Update an existing contact. Required: id (string). Optional: firstName, lastName, email, phone, organization, jobTitle, note. Email and phone are appended (not replaced); identical values are skipped to prevent duplicates.",
             inputSchema: .object([
                 "properties": .object([
                     "id": .object([
@@ -262,6 +270,14 @@ extension ToolHandler {
                     "lastName": .object([
                         "type": .string("string"),
                         "description": .string("Last name")
+                    ]),
+                    "email": .object([
+                        "type": .string("string"),
+                        "description": .string("Email address (appended, not replaced; duplicates skipped)")
+                    ]),
+                    "phone": .object([
+                        "type": .string("string"),
+                        "description": .string("Phone number (appended, not replaced; duplicates skipped)")
                     ]),
                     "organization": .object([
                         "type": .string("string"),
